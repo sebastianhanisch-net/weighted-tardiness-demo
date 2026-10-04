@@ -24,8 +24,8 @@ LPT (Pm||Cmax, parallele Maschinen)                                             
 Job Shop (Konvergenzpunkt: Reihenfolge UND Maschinenwahl)                        [Folgestück]
 ```
 
-Ergebnis in Kürze: bei 20 Aufträgen mit Fristen UND Gewichten liegt ATC im Mittel **111,6 %** unter EDD (ignoriert
-Gewichte), **189,6 %** unter WSPT (ignoriert Fristen) und **597,0 %** unter einer zufälligen Reihenfolge.
+Ergebnis in Kürze: bei 20 Aufträgen mit Fristen UND Gewichten liegt Σ wⱼTⱼ im Mittel **111,6 %** (EDD, ignoriert
+Gewichte), **189,6 %** (WSPT, ignoriert Fristen) und **597,0 %** (zufällige Reihenfolge) über dem von ATC.
 **Der ehrliche Bruch ist hier ein anderer als in Stück 1-4**: ATC trifft das CP-SAT-Optimum NICHT zuverlässig -
 selbst OHNE Rüstzeiten (Trefferquote sinkt von 100 % bei n=2 auf 20 % bei n=9, mit erheblicher Streuung je
 Instanz). Auf dem Werkstatt/Logistik-Vehikel wächst der Abstand zusätzlich mit der Rüstzeit (von **1,9 %** bei
@@ -34,7 +34,7 @@ die einfacheren, "falschen" Regeln EDD oder WSPT (im Einzelfall gemessen, siehe 
 
 | Frage | Ergebnis (Mittel über 5 feste Instanzen, Seeds 100000–100004, mit je 3 Ketten-Seeds) |
 |---|---|
-| Standardfall (20 Aufträge) | ✅ ATC liegt **111,6 %** unter EDD, **189,6 %** unter WSPT, **597,0 %** unter Zufall |
+| Standardfall (20 Aufträge) | ✅ Σ wⱼTⱼ liegt bei EDD **111,6 %**, bei WSPT **189,6 %**, bei Zufall **597,0 %** über dem von ATC |
 | **Trefferquote gegen CP-SAT (n=2..9)** | ❌ sinkt von 100 % auf 20 % - ATC ist eine Heuristik, KEIN Beweis |
 | **Rechenzeit** | ➖ CP-SAT bei n=9 bereits mehrere Sekunden (Zeitlimit), ATC im Mikrosekundenbereich |
 | **Vehikel Werkstatt/Logistik** | ❌ Rüstzeit 0/5/15/30/60 Minuten: **1,9/12,1/12,1/20,4/24,0 %** über dem Optimum |
@@ -150,6 +150,4 @@ pytest tests/ -v
 
 ---
 
-Teil des [Operations-Research-Demo-Portfolios](https://sebastianhanisch.net/demos.html) von
-[Sebastian Hanisch](https://sebastianhanisch.net) – Operations Research und Machine Learning.
-Interesse an einer maßgeschneiderten Lösung? [Kontakt aufnehmen](https://sebastianhanisch.net/kontakt.html).
+Diese Demo ist Teil des Portfolios von [Sebastian Hanisch](https://sebastianhanisch.net) – Operations Research und Machine Learning ([Über mich](https://sebastianhanisch.net/ueber-mich.html)). Mehr zur Reihe: [Scheduling-Theorie: SPT bis RCPSP](https://sebastianhanisch.net/konzepte-klassische-scheduling-theorie.html).
