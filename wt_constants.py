@@ -13,7 +13,7 @@ P_MIN, P_MAX = 1, 100
 # Fälligkeiten (TF/RDD-Schema, wie Stück 1-4, hier load-bearing)
 DEFAULT_TF, DEFAULT_RDD = 0.4, 0.6
 
-# Gewichte (wie Stück 4, hier ZUSAMMEN mit Fristen load-bearing - das macht das Problem NP-schwer)
+# Gewichte (wie Stück 4, hier ZUSAMMEN mit Fristen load-bearing - das macht das Problem stark NP-schwer)
 WEIGHT_VALUES = (1, 2, 4)
 WEIGHT_PROBS = (0.5, 0.3, 0.2)
 
@@ -45,8 +45,8 @@ PRESETS = {
 # Werte in PRESET_HELP nach der Messreihe (wt_evaluation.run_config) final eingetragen.
 PRESET_HELP = {
     "Standardfall (Voreinstellung)": "20 Aufträge mit Fristen UND Gewichten: ATC misst sich gegen EDD (ignoriert Gewichte), WSPT (ignoriert Fristen) und Zufall.",
-    "Kleine Instanz (CP-SAT sichtbar)": f"{EXACT_MAX_N} Aufträge: hier löst CP-SAT (OR-Tools) das Problem exakt mit - dauert je nach Instanz bis zu {EXACT_TIME_LIMIT_SECONDS:.0f} Sekunden, weil das Problem stark NP-schwer ist.",
-    "Große Instanz (Skalierung)": f"{N_MAX} Aufträge: ATC bleibt schnell (O(n²)), eine exakte Lösung wäre bei dieser Größe aussichtslos.",
+    "Kleine Instanz (CP-SAT sichtbar)": f"{EXACT_MAX_N} Aufträge: hier versucht CP-SAT (OR-Tools) die exakte Lösung (bis zu {EXACT_TIME_LIMIT_SECONDS:.0f} Sekunden; gelingt der Beweis nicht, sagt die Demo das).",
+    "Große Instanz (Skalierung)": f"{N_MAX} Aufträge: ATC bleibt schnell (O(n²)), eine exakte Lösung rechnet die Demo bei dieser Größe nicht.",
     "Werkstatt/Logistik-Vehikel": "Dieselben Aufträge, aber in Familien mit Rüstzeit beim Wechsel - ATC bekommt dafür einen zweiten Term (ATCS-Erweiterung).",
-    "Hohe Rüstlast (Werkstatt)": f"Rüstzeit {SETUP_TIME_MAX} Minuten je Familienwechsel: der Abstand zwischen ATC und den falschen Regeln wächst.",
+    "Hohe Rüstlast (Werkstatt)": f"Rüstzeit {SETUP_TIME_MAX} Minuten je Familienwechsel: auf dieser Instanz wächst gegenüber {DEFAULT_SETUP_TIME} Minuten der Abstand zu EDD, der zu WSPT und zur Zufallsreihenfolge schrumpft.",
 }

@@ -1,6 +1,6 @@
 """1||ΣwⱼTⱼ: n Aufträge mit Bearbeitungszeit pⱼ, Fälligkeit dⱼ und Gewicht wⱼ auf einer Maschine, Ziel ist die
 GEWICHTETE Summe der Verspätungen zu minimieren (Tⱼ = max(0, Cⱼ - dⱼ)). Anders als SPT/EDD/Moore-Hodgson/WSPT
-(Stücke 1-4 dieser Linie) gibt es HIER keine einfache Regel mehr, die beweisbar optimal ist - das Problem ist
+(Stücke 1-4 dieser Linie) gibt es HIER (sofern P≠NP) keine einfache Regel mehr, die beweisbar optimal ist - das Problem ist
 stark NP-schwer (Lawler 1977; Lenstra, Rinnooy Kan & Brucker 1977), sobald Gewicht UND Frist gleichzeitig zählen.
 
 Drei Bausteine:

@@ -9,7 +9,7 @@ $w_j$ auf **einer** Maschine, Ziel ist die GEWICHTETE Summe der Verspätungen zu
 
 **Einordnung in die Linie:** Das erste **stark NP-schwere** Stück (Lawler 1977; Lenstra, Rinnooy Kan & Brucker
 1977) - anders als SPT, EDD, Moore-Hodgson und WSPT (Stücke 1-4) gibt es hier KEINE einfache Regel mehr, die
-beweisbar optimal ist, sobald Frist UND Gewicht gleichzeitig zählen. Die beste bekannte Heuristik ist **ATC**
+beweisbar optimal ist, sobald Frist UND Gewicht gleichzeitig zählen (sofern P≠NP). Eine der bekanntesten und stärksten einfachen Vorrangregeln dafür ist **ATC**
 (Apparent Tardiness Cost, Vepsalainen & Morton 1987) - dieselbe Regel, die `warehouse-transfer-demo` bereits
 praktisch als ATCS (mit Rüstzeiten) einsetzt. Hier zum ersten Mal ihr theoretisches Zuhause, mit CP-SAT
 (OR-Tools) als exakter Gegenprobe für kleine Instanzen.
@@ -24,20 +24,20 @@ LPT (Pm||Cmax, parallele Maschinen)                                             
 Job Shop (Konvergenzpunkt: Reihenfolge UND Maschinenwahl)                        [Folgestück]
 ```
 
-Ergebnis in Kürze: bei 20 Aufträgen mit Fristen UND Gewichten liegt Σ wⱼTⱼ im Mittel **111,6 %** (EDD, ignoriert
+Ergebnis in Kürze: bei 20 Aufträgen mit Fristen UND Gewichten liegt Σ wⱼTⱼ im Mittel über 5 feste Instanzen **111,6 %** (EDD, ignoriert
 Gewichte), **189,6 %** (WSPT, ignoriert Fristen) und **597,0 %** (zufällige Reihenfolge) über dem von ATC.
-**Der ehrliche Bruch ist hier ein anderer als in Stück 1-4**: ATC trifft das CP-SAT-Optimum NICHT zuverlässig -
-selbst OHNE Rüstzeiten (Trefferquote sinkt von 100 % bei n=2 auf 20 % bei n=9, mit erheblicher Streuung je
-Instanz). Auf dem Werkstatt/Logistik-Vehikel wächst der Abstand zusätzlich mit der Rüstzeit (von **1,9 %** bei
-0 Minuten auf **24,0 %** bei 60 Minuten je Familienwechsel) - und ATC kann dort sogar schlechter abschneiden als
-die einfacheren, "falschen" Regeln EDD oder WSPT (im Einzelfall gemessen, siehe App).
+**Der ehrliche Bruch ist hier ein anderer als in Stück 1-4**: ATC trifft das exakte Optimum NICHT zuverlässig -
+selbst OHNE Rüstzeiten (exakt nachgerechnet über 2000 Instanzen je Größe fällt die Trefferquote von rund 96 % bei n=2 auf rund 37 %
+bei n=9). Auf dem Werkstatt/Logistik-Vehikel liegt ATC mit Rüstzeiten deutlich weiter vom Optimum (bei 8 Aufträgen und 500
+Instanzen rund **10 %** ohne Rüstzeit und **26 bis 29 %** bei 15 bis 60 Minuten je Familienwechsel) - und ATC kann im
+Einzelfall auch schlechter abschneiden als die einfacheren, "falschen" Regeln EDD oder WSPT.
 
 | Frage | Ergebnis (Mittel über 5 feste Instanzen, Seeds 100000–100004, mit je 3 Ketten-Seeds) |
 |---|---|
 | Standardfall (20 Aufträge) | ✅ Σ wⱼTⱼ liegt bei EDD **111,6 %**, bei WSPT **189,6 %**, bei Zufall **597,0 %** über dem von ATC |
-| **Trefferquote gegen CP-SAT (n=2..9)** | ❌ sinkt von 100 % auf 20 % - ATC ist eine Heuristik, KEIN Beweis |
-| **Rechenzeit** | ➖ CP-SAT bei n=9 bereits mehrere Sekunden (Zeitlimit), ATC im Mikrosekundenbereich |
-| **Vehikel Werkstatt/Logistik** | ❌ Rüstzeit 0/5/15/30/60 Minuten: **1,9/12,1/12,1/20,4/24,0 %** über dem Optimum |
+| **Trefferquote gegen das Optimum (n=2..9)** | ❌ über 2000 Instanzen je Größe von rund 96 % auf rund 37 % (5 Instanzen wie im App-Experiment: sprunghaft, bei n=9 20 %) - ATC ist eine Heuristik, KEIN Beweis |
+| **Rechenzeit** | ➖ CP-SAT bei n=9 bereits mehrere Sekunden (Zeitlimit 15 s), ATC unter einer Millisekunde |
+| **Vehikel Werkstatt/Logistik** | ❌ Rüstzeit 0/5/15/30/60 Minuten, 8 Aufträge: **1,9/12,1/12,1/20,4/24,0 %** über dem Optimum (5 Instanzen); auf 500 Instanzen 9,6/18,4/26,8/29,4/25,9 % |
 
 ## Was die Demo zeigt
 
@@ -61,7 +61,7 @@ selbst ist deterministisch).
 
 - **Neutral** (`wt_scenario.py`): $n$ Aufträge mit Bearbeitungszeit $p_j \sim U(1, 100)$, Fälligkeit $d_j$ nach
   dem TF/RDD-Schema (wie Stück 1-4) und Gewicht $w_j \in \{1,2,4\}$ (wie Stück 4) - hier zum ersten Mal BEIDES
-  gleichzeitig load-bearing, genau das macht das Problem NP-schwer.
+  gleichzeitig load-bearing, genau das macht das Problem stark NP-schwer.
 - **Werkstatt/Logistik** (`wt_scenario_logistik.py`): dieselben Aufträge, aber in Familien mit fester Rüstzeit
   beim Wechsel (wie in Stück 1/3/4). Rüstzeit 0 kollabiert strukturell exakt zum neutralen Vehikel (ATC liefert
   bitidentische Reihenfolgen, per Test belegt) - anders als in Stück 1-4 ist das aber KEIN Beweis, dass der
@@ -85,32 +85,32 @@ selbst ist deterministisch).
 ## Was nicht funktioniert hat / Grenzen
 
 - **Vorab-Vermutung: "ATC trifft das Optimum zuverlässig genug für eine 100-%-Trefferquote wie in Stück 1-4"**
-  - **widerlegt, und zwar deutlich**: die Trefferquote gegen CP-SAT liegt zwischen 20 % und 100 % je nach n,
-    ohne klaren Trend (n=9: 20 %, n=2: 100 %, dazwischen schwankend) - anders als bei den bewiesenen Regeln der
-    Stücke 1-4 ist das hier der NORMALFALL, kein Fehler. Ein K-Parameter-Raster (0,5 bis 4,5) über das eigene
-    Instanzschema hat die mittlere Abweichung von ~15 % auf ~4-5 % gedrückt, aber nicht auf null - genau das
-    ist stark NP-schwer in der Praxis.
+  - **widerlegt, und zwar deutlich**: die Trefferquote sinkt mit wachsendem n (über 2000 Instanzen je Größe von
+    rund 96 % bei n=2 auf rund 37 % bei n=9; mit 5 Instanzen je Größe, wie in der App, sprunghaft) - anders als bei
+    den bewiesenen Regeln der Stücke 1-4 ist das hier der NORMALFALL, kein Fehler. Ein K-Parameter-Raster (0,5 bis
+    4,5) über das eigene Instanzschema hat die mittlere Abweichung auf den Rasterinstanzen von rund 15 % auf rund
+    4 % gedrückt (auf neuen Instanzen rund 9 %), aber nicht auf null.
 - **Der Rüstzeit-0-Fall ist KEIN Nulltest mehr**: in Stück 1-4 kollabierte die Vehikel-B-Härtekurve bei Rüstzeit
   0 automatisch auf 0 %, weil die Regel selbst bewiesen optimal war. Hier liegt der Rüstzeit-0-Abstand bereits
-  bei ~1,9 % (derselbe heuristische Grundfehler wie ohne Vehikel B) - die KORREKTE Konsistenzprüfung ist
+  über null (auf 500 Instanzen mit 8 Aufträgen im Mittel rund 10 %; derselbe heuristische Grundfehler wie ohne Vehikel B) - die KORREKTE Konsistenzprüfung ist
   stattdessen strukturell: ATCs Reihenfolge bei Rüstzeit 0 ist bitidentisch mit der auf dem neutralen Vehikel
   (per Test belegt), nicht "trifft das Optimum".
-- **CP-SAT ist nur bis $n \approx 9$ praktikabel** - deutlich früher als die Brute-Force-Grenze der Stücke 1-4
-  (auch $n=9$), aber aus einem anderen Grund: nicht $n!$ Permutationen, sondern die stark NP-schwere Struktur
-  selbst (gemessene Zeitlimit-Kante bei n=10-11, siehe Timing-Experiment).
+- **Dieses CP-SAT-Modell ist in der Demo nur bis $n = 9$ im Einsatz:** darüber bleibt der Beweis innerhalb des
+  Zeitlimits oft aus. Das ist eine Grenze dieses Modells, nicht des Problems; spezialisierte exakte Verfahren kommen
+  viel weiter.
 - **Synthetische Instanzen:** Bearbeitungszeiten gleichverteilt, Fristen nach dem TF/RDD-Schema, Gewichte aus
   einer festen Verteilung, keine Präzedenzen, ein Auftrag = eine Operation.
 
 ## Verifikation
 
-- **CP-SAT gegen unabhängige Brute-Force-Vollaufzählung** (mit und ohne Rüstzeiten): für n = 3 bis 7 über
-  mehrere Seeds stimmt das Kreis-Modell exakt mit einer unabhängigen `itertools.permutations`-Vollaufzählung
-  überein - der exakte Löser selbst ist geprüft, nicht nur behauptet.
+- **CP-SAT gegen unabhängige Brute-Force-Vollaufzählung** (mit und ohne Rüstzeiten): ohne Rüstzeiten für
+  n = 3 bis 7 über mehrere Seeds, mit Rüstzeiten eine Instanz mit n = 6 stimmt das Kreis-Modell mit einer
+  unabhängigen `itertools.permutations`-Vollaufzählung überein - der exakte Löser selbst ist geprüft, nicht nur behauptet.
 - **Struktureller Konsistenz-Test**: ATCs Reihenfolge auf dem Werkstatt/Logistik-Vehikel mit Rüstzeit 0 ist
   bitidentisch mit der auf dem neutralen Vehikel.
 - **Handrechnung:** eine kleine, von Hand nachgerechnete Instanz (2 Aufträge, ein wichtiger mit knapper Frist
   gegen einen unwichtigen mit lockerer Frist) bestätigt, dass ATC den wichtigen zuerst einplant.
-- **Alle Zahlen der App-Texte sind als Tests hinterlegt** (Standardfall, Trefferquote gegen CP-SAT, Rechenzeit,
+- **Die Ergebniszahlen sind mit Toleranzbändern als Tests hinterlegt** (Standardfall, Trefferquote gegen CP-SAT, Rechenzeit,
   Rüstzeit-Härtetest; positive **und** negative Aussagen inklusive der Tatsache, dass ATC NICHT zuverlässig
   optimal ist); alle 5 Presets geprüft; AppTest-Rauchtests (Voreinstellung, jedes Preset, jeder Schritt auf
   beiden Vehikeln, Würfel-Knöpfe, Permalink-Grenzen inkl. ungültigem Vehikel, Extremwerte, Experimente auf

@@ -4,8 +4,10 @@ Vehikel-Umschalter, Experimente auf Abruf, Footer."""
 from pathlib import Path
 
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
+import wt_algorithm as A
 import wt_constants as C
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
@@ -149,6 +151,19 @@ def test_experiments_run_on_demand():
         next(b for b in at.button if b.key == key).click().run()
         _ok(at)
         assert at.session_state[flag]
+
+
+def test_experiments_survive_a_machine_that_proves_nothing(monkeypatch):
+    """Ohne bewiesenen CP-SAT-Lauf (langsamer Rechner) zeigen die Experimente fehlende Werte an, kein Absturz und keine 0 %."""
+    monkeypatch.setattr(A, "solve_exact", lambda p, d, w, family=None, setup=None, time_limit_seconds=10.0: (A.atc(p, d, w, family, setup), False))
+    st.cache_data.clear()
+    at = _run(n_slider=7, vehicle_radio="logistik")
+    for key in ("opt_start", "setup_start"):
+        next(b for b in at.button if b.key == key).click().run()
+        _ok(at)
+    assert set(at.table[0].value["Trefferquote"]) == {"–"}
+    assert any("kein CP-SAT-Lauf bewiesen" in i.value for i in at.info)
+    st.cache_data.clear()
 
 
 def test_footer_and_grenzen_are_present():

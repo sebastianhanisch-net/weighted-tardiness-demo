@@ -47,6 +47,22 @@ def test_logistik_instance_is_deterministic():
 # --- Analyse --------------------------------------------------------------------------------------------------------------------------------
 
 
+def _never_proven(p, d, w, family=None, setup=None, time_limit_seconds=10.0):
+    return A.atc(p, d, w, family, setup), False                    # Lösung gefunden, aber kein Beweis (Zeitlimit)
+
+
+def test_setup_gap_without_a_proven_run_reports_no_value_instead_of_crashing(monkeypatch):
+    monkeypatch.setattr(A, "solve_exact", _never_proven)
+    row = ev.setup_gap(n=4, seeds=(100000, 100001))
+    assert row == {"gap_mean": None, "gap_min": None, "gap_max": None, "n_runs": 0}
+
+
+def test_match_rate_without_a_proven_run_is_missing_not_zero(monkeypatch):
+    monkeypatch.setattr(A, "solve_exact", _never_proven)
+    row = ev.optimality_check(ns=(4,), seeds=(100000, 100001))[0]
+    assert row["match_rate"] is None and row["proven_rate"] == 0.0
+
+
 def test_analysis_fields_are_consistent():
     a = ev.analyse(ev.Settings(n=20))
     assert a.optimal is None                                    # n=20 > EXACT_MAX_N

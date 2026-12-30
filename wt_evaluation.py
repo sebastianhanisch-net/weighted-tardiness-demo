@@ -155,7 +155,7 @@ def optimality_check(ns=C.EXACT_SWEEP_N, seeds=C.SWEEP_SEEDS):
                 proven_count += 1
                 if abs(atc_total - opt.total) < 1e-6:
                     matches += 1
-        rows.append({"value": n, "match_rate": matches / max(proven_count, 1), "proven_rate": proven_count / len(seeds)})
+        rows.append({"value": n, "match_rate": matches / proven_count if proven_count else None, "proven_rate": proven_count / len(seeds)})
     return rows
 
 
@@ -186,6 +186,8 @@ def setup_gap(n=8, seeds=C.SWEEP_SEEDS, n_families=C.DEFAULT_N_FAMILIES, setup_t
         opt, proven = A.solve_exact(linst.p, linst.d, linst.w, linst.family, linst.setup, C.EXACT_TIME_LIMIT_SECONDS)
         if proven:
             gaps.append(_gap(atc_total, opt.total))
+    if not gaps:                                             # kein Lauf bewiesen (Zeitlimit): kein Wert statt Absturz
+        return {"gap_mean": None, "gap_min": None, "gap_max": None, "n_runs": 0}
     return {"gap_mean": float(np.mean(gaps)), "gap_min": float(np.min(gaps)), "gap_max": float(np.max(gaps)), "n_runs": len(gaps)}
 
 

@@ -7,7 +7,10 @@ from functools import lru_cache
 
 import pytest
 
+import wt_algorithm as A
+import wt_constants as C
 import wt_evaluation as ev
+import wt_scenario as S
 
 
 @lru_cache(maxsize=None)
@@ -77,11 +80,38 @@ def test_cp_sat_proves_most_small_instances():
     assert all(r["proven_rate"] >= 0.6 for r in rows)
 
 
+def _optimum_by_subsets(p, d, w):
+    """Unabhängige exakte Lösung für kleine n (dynamisches Programm über Teilmengen, ohne CP-SAT)."""
+    n = len(p)
+    best, dauer = [0] * (1 << n), [0] * (1 << n)
+    for m in range(1, 1 << n):
+        low = (m & -m).bit_length() - 1
+        dauer[m] = dauer[m & (m - 1)] + int(p[low])
+        best[m] = min(best[m ^ (1 << j)] + int(w[j]) * max(dauer[m] - int(d[j]), 0) for j in range(n) if m >> j & 1)
+    return best[-1]
+
+
+@pytest.mark.parametrize("n, share", [(2, 0.96), (9, 0.37)])
+def test_match_rate_over_2000_instances(n, share):
+    """README und App: Trefferquote rund 96 % bei 2 Aufträgen, rund 37 % bei 9."""
+    hits = 0
+    for seed in range(2000):
+        i = S.generate(n, seed)
+        hits += abs(A.atc(i.p, i.d, i.w).total - _optimum_by_subsets(i.p, i.d, i.w)) < 1e-6
+    near(hits / 2000, share, 0.01)
+
+
+def test_high_setup_preset_gap_grows_against_edd_and_shrinks_against_the_others():
+    low = ev.analyse(ev.Settings(vehicle="logistik", setup_time=C.DEFAULT_SETUP_TIME))
+    high = ev.analyse(ev.Settings(vehicle="logistik", setup_time=C.SETUP_TIME_MAX))
+    assert high.gap_edd > low.gap_edd and high.gap_wspt < low.gap_wspt and high.gap_random < low.gap_random
+
+
 def test_atc_does_not_reliably_match_the_true_optimum():
     """Die zentrale, ehrliche Aussage dieses Stücks: ANDERS als SPT/EDD/Moore-Hodgson/WSPT (100 % Trefferquote
     in Stück 1-4) trifft ATC das CP-SAT-Optimum NICHT zuverlässig - es ist eine Heuristik, kein Beweis."""
     rows = opt_rows()
-    assert any(r["match_rate"] < 1.0 for r in rows)
+    assert any(r["match_rate"] is not None and r["match_rate"] < 1.0 for r in rows)
 
 
 # --- Timing: CP-SAT (exponentiell im schlimmsten Fall) gegen ATC (O(n²)) -----------------------------------------------------------------------

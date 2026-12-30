@@ -3,7 +3,7 @@ Sebastian Hanisch - Operations Research und Machine Learning
 
 Fünftes Stück der neuen Konzepte-Linie "Klassische Scheduling-Theorie": n Aufträge auf einer Maschine, jeder mit
 Fälligkeit UND Gewicht, Ziel ist die GEWICHTETE Summe der Verspätungen zu minimieren (1||Σwⱼ Tⱼ in der
-α|β|γ-Notation). Anders als SPT/EDD/Moore-Hodgson/WSPT (Stücke 1-4) gibt es HIER keine beweisbar optimale
+α|β|γ-Notation). Anders als SPT/EDD/Moore-Hodgson/WSPT (Stücke 1-4) gibt es HIER (sofern P≠NP) keine beweisbar optimale
 Sortierregel mehr - das Problem ist stark NP-schwer (Lawler 1977; Lenstra, Rinnooy Kan & Brucker 1977), sobald
 Frist UND Gewicht gleichzeitig zählen. Siehe README für die Einordnung in die Linie.
 
@@ -62,8 +62,8 @@ st.markdown(
 **n Aufträge auf einer Maschine, jeder mit Fälligkeit UND Gewicht, gesucht ist die Reihenfolge, die die
 GEWICHTETE Summe der Verspätungen minimiert** ($1||\sum w_j T_j$, mit $T_j = \max(0, C_j - d_j)$). Anders als bei
 SPT, EDD, Moore-Hodgson und WSPT (Stücke 1-4 dieser Linie) gibt es hier **keine einfache Regel mehr, die beweisbar
-optimal ist** - das Problem ist stark NP-schwer (Lawler 1977), sobald Frist und Gewicht gleichzeitig zählen. Die
-beste bekannte einfache Regel ist **ATC** (Apparent Tardiness Cost, Vepsalainen & Morton 1987): zu jedem
+optimal ist** (sofern P≠NP) - das Problem ist stark NP-schwer (Lawler 1977), sobald Frist und Gewicht gleichzeitig zählen. Eine
+der bekanntesten und stärksten einfachen Vorrangregeln ist **ATC** (Apparent Tardiness Cost, Vepsalainen & Morton 1987): zu jedem
 Zeitpunkt den Auftrag mit dem höchsten Prioritätsindex wählen - eine gute Heuristik, aber **kein Beweis**.
 """
 )
@@ -77,7 +77,7 @@ with st.expander("So funktioniert ATC", expanded=True):
     st.markdown(
         r"""
 1. **Zu jedem Zeitpunkt neu entscheiden.** Anders als SPT/EDD/WSPT ist ATC KEINE statische Sortierung - bei jedem freien Maschinenplatz wird unter den noch offenen Aufträgen neu gewählt: $I_j(t) = (w_j/p_j) \cdot \exp(-\max(0, d_j - p_j - t) / (K \bar p))$, mit $\bar p$ = mittlere Bearbeitungszeit der noch offenen Aufträge.
-2. **Warum kein Beweis.** Das Problem ist stark NP-schwer - es gibt (wenn P≠NP) kein Sortierkriterium, das in polynomieller Zeit immer optimal ist. ATC ist eine der besten bekannten Heuristiken, aber eine Heuristik.
+2. **Warum kein Beweis.** Das Problem ist stark NP-schwer - es gibt (wenn P≠NP) kein Sortierkriterium, das in polynomieller Zeit immer optimal ist. ATC ist eine der besten einfachen Vorrangregeln, aber eine Heuristik.
 3. **Was gemessen wird.** Der Abstand einer Reihenfolge zu ATC in Prozent - **kann hier auch negativ werden**, wenn eine einfachere Regel zufällig besser abschneidet. Für kleine $n$ zusätzlich CP-SAT (OR-Tools) als exakte Gegenprobe.
 4. **Die Grenze der Annahme.** ATC selbst kennt keine Rüstzeiten. Das Vehikel „Werkstatt/Logistik“ prüft, was passiert, wenn Familienwechsel zusätzlich Zeit kosten.
         """
@@ -98,7 +98,7 @@ init_session_state_defaults()
 with st.sidebar:
     st.header("⚙️ Einstellungen")
     n_jobs = st.slider("Aufträge", *bounds("n_slider"), key="n_slider", step=C.N_STEP,
-                        help=f"Anzahl der Aufträge. Bis {C.EXACT_MAX_N} löst CP-SAT das Problem live mit (kann einige Sekunden dauern - stark NP-schwer).")
+                        help=f"Anzahl der Aufträge. Bis {C.EXACT_MAX_N} versucht CP-SAT, das Problem live exakt zu lösen (kann bis zu {C.EXACT_TIME_LIMIT_SECONDS:.0f} Sekunden dauern).")
     vehicle = st.radio("Vehikel", list(C.VEHICLE_LABELS), key="vehicle_radio", format_func=lambda k: C.VEHICLE_LABELS[k],
                         help="Neutral: nur Bearbeitungszeiten, Fristen, Gewichte. Werkstatt/Logistik: dieselben Aufträge, zusätzlich in Familien mit Rüstzeit beim Wechsel.")
     if vehicle == "logistik":
@@ -108,7 +108,7 @@ with st.sidebar:
         st.session_state[KEPT["setup_time_slider"]] = setup_time
         seed_widget("n_families_slider")
         n_families = st.slider("Auftragsfamilien", *bounds("n_families_slider"), key="n_families_slider",
-                                help="Mehr Familien bei gleicher Auftragszahl bedeuten mehr Wechsel und damit mehr Rüstzeit insgesamt.")
+                                help="Mehr Familien bei gleicher Auftragszahl bedeuten tendenziell mehr Wechsel und damit mehr Rüstzeit.")
         st.session_state[KEPT["n_families_slider"]] = n_families
     else:
         setup_time = int(st.session_state.get(KEPT["setup_time_slider"], C.DEFAULT_SETUP_TIME))
@@ -184,7 +184,7 @@ if a.optimal is not None and a.optimal_proven:
 elif a.optimal is not None:
     m5.metric("CP-SAT", "Zeitlimit erreicht", delta_color="off", help="CP-SAT hat innerhalb des Zeitlimits keine bewiesen optimale Lösung gefunden - das gezeigte Ergebnis ist nur die beste GEFUNDENE, kein Beweis.")
 else:
-    m5.metric("CP-SAT", f"erst ab n ≤ {C.EXACT_MAX_N}", delta_color="off", help="Bei dieser Größe wäre eine exakte Lösung aussichtslos - das Problem ist stark NP-schwer (siehe Experiment unten).")
+    m5.metric("CP-SAT", f"erst ab n ≤ {C.EXACT_MAX_N}", delta_color="off", help="Für diese Größe rechnet die Demo keine exakte Lösung (das hier genutzte CP-SAT-Modell wäre zu langsam).")
 
 if a.optimal is not None and a.optimal_proven and not a.atc_matches_optimum:
     gap = 100.0 * (a.atc.total - a.optimal.total) / max(a.optimal.total, 1e-9) if a.optimal.total > 1e-9 else float(a.atc.total - a.optimal.total)
@@ -219,8 +219,8 @@ if st.button(f"CP-SAT über n = 2 bis {C.EXACT_MAX_N} berechnen (dauert typisch 
     st.session_state["opt_on"] = True
 if st.session_state.get("opt_on"):
     rows_opt = _optimality()
-    st.table({"Aufträge": [r["value"] for r in rows_opt], "Trefferquote": [f"{r['match_rate']:.0%}" for r in rows_opt], "davon bewiesen": [f"{r['proven_rate']:.0%}" for r in rows_opt]})
-    st.caption("Für jede Instanzgröße 5 feste Instanzen: ATC gegen CP-SAT (nur über bewiesene Läufe gemittelt). Anders als bei SPT/EDD/Moore-Hodgson/WSPT ist hier KEIN 100-%-Ergebnis zu erwarten - ATC ist eine Heuristik, kein Beweis.")
+    st.table({"Aufträge": [r["value"] for r in rows_opt], "Trefferquote": ["–" if r["match_rate"] is None else f"{r['match_rate']:.0%}" for r in rows_opt], "davon bewiesen": [f"{r['proven_rate']:.0%}" for r in rows_opt]})
+    st.caption("Für jede Instanzgröße 5 feste Instanzen: ATC gegen CP-SAT (nur über bewiesene Läufe gemittelt). Anders als bei SPT/EDD/Moore-Hodgson/WSPT ist eine Trefferquote von 100 % nicht garantiert - ATC ist eine Heuristik. Über 2000 Instanzen je Größe fällt sie von rund 96 % (2 Aufträge) auf rund 37 % (9 Aufträge); mit 5 Instanzen springt sie.")
 
 st.markdown("---")
 
@@ -231,7 +231,7 @@ if st.session_state.get("timing_on"):
     rows_t = _timing()
     st.plotly_chart(build_timing(rows_t), width="stretch", key="timing_chart")
     last = rows_t[-1]
-    st.caption(f"Bei {last['value']} Aufträgen braucht CP-SAT bereits {last['exact_seconds']*1000:.0f} ms, ATC {last['atc_seconds']*1000:.3f} ms. Anders als bei n! (Stück 1-4): hier wächst die Rechenzeit im schlimmsten Fall exponentiell, weil das Problem stark NP-schwer ist - kein pseudopolynomieller Trick hilft.")
+    st.caption(f"Bei {last['value']} Aufträgen braucht CP-SAT bereits {last['exact_seconds']*1000:.0f} ms, ATC {last['atc_seconds']*1000:.3f} ms. Weil das Problem stark NP-schwer ist, wächst die Rechenzeit exakter Verfahren im schlimmsten Fall exponentiell (sofern P≠NP), auch ein pseudopolynomieller Trick hilft dann nicht.")
 
 st.markdown("---")
 
@@ -241,6 +241,9 @@ if st.button("Rüstzeit von 0 bis 60 Minuten durchfahren (dauert typisch 15-25 S
 if st.session_state.get("setup_on"):
     rows_s = _setup_gap_sweep(min(int(n_jobs), C.EXACT_MAX_N), int(n_families))
     st.plotly_chart(build_setup_gap(rows_s), width="stretch", key="setup_chart")
+    missing = [str(r["value"]) for r in rows_s if not r["n_runs"]]
+    if missing:
+        st.info(f"Bei Rüstzeit {', '.join(missing)} Minuten wurde kein CP-SAT-Lauf bewiesen (Zeitlimit): dort fehlt der Punkt.")
     st.caption("ATC bekommt zwar einen zweiten Term für Rüstzeiten (ATCS-Erweiterung), verglichen mit der echten Optimallösung MIT Rüstzeiten (CP-SAT, deshalb kleine Instanz). Anders als bei Stück 1-4: der Abstand ist bei Rüstzeit 0 NICHT automatisch null - ATC ist schon ohne Rüstzeiten keine bewiesen optimale Regel.")
 
 st.markdown("---")
@@ -252,7 +255,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Es gibt eine einfache, beweisbar optimale Regel** | Sobald Frist UND Gewicht gleichzeitig zählen, gibt es (wenn P≠NP) keine solche Regel mehr - ATC ist die beste bekannte Heuristik, kein Beweis. | Kein direkter Nachfolger in dieser Linie - der Punkt dieses Stücks |
+| **Es gibt eine einfache, beweisbar optimale Regel** | Sobald Frist UND Gewicht gleichzeitig zählen, gibt es (wenn P≠NP) keine solche Regel mehr - ATC ist eine starke einfache Vorrangregel, kein Beweis. | Kein direkter Nachfolger in dieser Linie - der Punkt dieses Stücks |
 | **Die Bearbeitungszeit hängt nicht von der Reihenfolge ab** | Sobald Rüstzeiten zwischen Auftragsfamilien dazukommen (Vehikel „Werkstatt/Logistik“), wächst der Abstand zum echten Optimum weiter (siehe Experiment oben). | Kein direkter Nachfolger in dieser Linie |
 | **Es gibt nur eine Maschine** | Mit mehreren Maschinen wird aus einer Sortierfrage eine Zuordnungs- UND Reihenfolgefrage. | **Johnson-Regel (2 Maschinen), LPT (parallele Maschinen), Job Shop** (Folgestücke) |
 """
@@ -273,8 +276,8 @@ einer Maschine; eine Reihenfolge $\pi$ legt die Fertigstellungszeit $C_j$ und da
 $T_j = \max(0, C_j - d_j)$ jedes Auftrags fest. Gesucht: $\pi$, das $\sum_j w_j T_j$ minimiert.
 
 **Komplexität.** Stark NP-schwer (Lawler 1977; Lenstra, Rinnooy Kan & Brucker 1977) - anders als bei $\sum C_j$
-(SPT), $L_{\max}$ (EDD) oder $\sum U_j$ (Moore-Hodgson) gibt es KEIN Vertauschungsargument, das eine einfache
-Sortierregel als global optimal beweist: die Tardiness-Funktion $\max(0, \cdot)$ ist nicht linear, benachbarte
+(SPT), $L_{\max}$ (EDD) oder $\sum U_j$ (Moore-Hodgson) gibt es (sofern P≠NP) kein Vertauschungsargument, das eine einfache
+Sortierregel allgemein als optimal beweist: die Tardiness-Funktion $\max(0, \cdot)$ ist nicht linear, benachbarte
 Vertauschungen können sich nicht mehr sauber gegeneinander aufrechnen.
 
 **ATC** (Vepsalainen & Morton 1987): zu jedem Entscheidungszeitpunkt $t$ den Auftrag mit dem höchsten Index

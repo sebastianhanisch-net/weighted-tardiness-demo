@@ -100,6 +100,7 @@ def build_timing(rows):
 
 
 def build_setup_gap(rows):
+    rows = [r for r in rows if r["n_runs"]]          # ohne bewiesenen Lauf gibt es keinen Punkt
     xs = [r["value"] for r in rows]
     upper = [r["gap_max"] for r in rows]
     lower = [r["gap_min"] for r in rows]
