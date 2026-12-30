@@ -1,7 +1,7 @@
 """Vehikel B "Werkstatt/Logistik": dieselben Aufträge wie Vehikel A (Bearbeitungszeit, Fälligkeit, Gewicht),
 zusätzlich eine Familie je Auftrag und eine feste Rüstzeit beim Familienwechsel (dieselbe Idee wie in
 `spt-scheduling-demo`/`moore-hodgson-demo`/`wspt-demo`, dort bereits Vepsalainen & Morton 1987 zitiert - hier
-zusätzlich load-bearing für den zweiten ATC-Term (ATCS-Erweiterung) UND für das CP-SAT-Kreis-Modell)."""
+zusätzlich load-bearing für den zweiten ATC-Term (vereinfacht, in Anlehnung an ATCS) UND für das CP-SAT-Kreis-Modell)."""
 
 from dataclasses import dataclass
 

@@ -4,8 +4,8 @@ GEWICHTETE Summe der Verspätungen zu minimieren (Tⱼ = max(0, Cⱼ - dⱼ)). A
 stark NP-schwer (Lawler 1977; Lenstra, Rinnooy Kan & Brucker 1977), sobald Gewicht UND Frist gleichzeitig zählen.
 
 Drei Bausteine:
-1. **ATC** (Apparent Tardiness Cost, Vepsalainen & Morton 1987) - die literaturbekannte Dispatching-Heuristik,
-   dieselbe Formel, die `warehouse-transfer-demo` bereits praktisch als ATCS (mit Rüstzeiten) einsetzt. Gut, aber
+1. **ATC** (Apparent Tardiness Cost, Vepsalainen & Morton 1987) - die literaturbekannte Dispatching-Heuristik
+   (`warehouse-transfer-demo` setzt eine angepasste Variante von ATCS, ATC mit Rüstzeiten, ein). Gut, aber
    NICHT bewiesen optimal.
 2. **EDD/WSPT als falsche Regeln** - die beiden Vorgänger-Regeln dieser Linie, beide hier nicht mehr optimal
    (EDD ignoriert Gewichte, WSPT ignoriert Fälligkeiten).
@@ -26,7 +26,7 @@ NUM_SEARCH_WORKERS = min(8, os.cpu_count() or 1)  # mehr Worker als Kerne bremst
 ATC_K = 0.9  # Look-ahead-Parameter (Vepsalainen & Morton 1987 empfehlen 0.5-4.5; 0.9 gegen das eigene
 # Instanz-Schema (TF/RDD) über n=3..9 gegen CP-SAT gerastert, siehe README/Messreihe - dasselbe Vorgehen wie
 # ATCS_K1/K2 in warehouse-transfer-demo)
-ATC_K_SETUP = 0.5  # Look-ahead-Parameter für den Rüstzeit-Term (Vehikel B, ATCS-Erweiterung), ebenso gerastert
+ATC_K_SETUP = 0.5  # Look-ahead-Parameter für den Rüstzeit-Term (Vehikel B, vereinfacht nach ATCS), ebenso gerastert
 
 
 @dataclass
@@ -83,9 +83,10 @@ def atc_order(p, d, w, family=None, setup=None, k=ATC_K, k_setup=ATC_K_SETUP):
     Anders als SPT/EDD/WSPT ist das KEINE statische Sortierung, sondern eine Simulation, die bei jedem Schritt
     neu entscheidet - der erste dynamische Algorithmus dieser Linie.
 
-    Auf dem Werkstatt/Logistik-Vehikel (`family`/`setup` gesetzt) kommt ein zweiter Term dazu (ATCS-Erweiterung,
-    dieselbe Formel wie in `warehouse-transfer-demo`): ein Familienwechsel wird zusätzlich mit
-    exp(-Rüstzeit / (K_setup * p̄)) abgewertet, ein Auftrag der aktuellen Familie bevorzugt."""
+    Auf dem Werkstatt/Logistik-Vehikel (`family`/`setup` gesetzt) kommt ein zweiter Term dazu (vereinfacht, in
+    Anlehnung an ATCS): ein Familienwechsel wird zusätzlich mit exp(-Rüstzeit / (K_setup * p̄)) abgewertet, ein
+    Auftrag der aktuellen Familie bevorzugt. ATCS selbst (Lee u. a. 1997) teilt die Rüstzeit durch die mittlere
+    Rüstzeit, nicht durch die mittlere Bearbeitungszeit p̄."""
     n = len(p)
     remaining = list(range(n))
     order = np.empty(n, dtype=np.int64)

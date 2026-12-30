@@ -10,8 +10,8 @@ $w_j$ auf **einer** Maschine, Ziel ist die GEWICHTETE Summe der Verspätungen zu
 **Einordnung in die Linie:** Das erste **stark NP-schwere** Stück (Lawler 1977; Lenstra, Rinnooy Kan & Brucker
 1977) - anders als SPT, EDD, Moore-Hodgson und WSPT (Stücke 1-4) gibt es hier KEINE einfache Regel mehr, die
 beweisbar optimal ist, sobald Frist UND Gewicht gleichzeitig zählen (sofern P≠NP). Eine der bekanntesten und stärksten einfachen Vorrangregeln dafür ist **ATC**
-(Apparent Tardiness Cost, Vepsalainen & Morton 1987) - dieselbe Regel, die `warehouse-transfer-demo` bereits
-praktisch als ATCS (mit Rüstzeiten) einsetzt. Hier zum ersten Mal ihr theoretisches Zuhause, mit CP-SAT
+(Apparent Tardiness Cost, Vepsalainen & Morton 1987). `warehouse-transfer-demo` setzt eine angepasste Variante von
+ATCS (ATC mit Rüstzeiten) ein: Leerfahrt statt Rüstzeit, Nenner mittlere Teilfahrtdauer. Hier steht ATC selbst im Mittelpunkt, mit CP-SAT
 (OR-Tools) als exakter Gegenprobe für kleine Instanzen.
 ```
 SPT (1||ΣCⱼ, Vertauschungsargument)                                              [Stück 1]
@@ -46,7 +46,8 @@ Einzelfall auch schlechter abschneiden als die einfacheren, "falschen" Regeln ED
    EDD).
 2. **Was ATC bringt - und wo es aufhört:** ATC, EDD (falsche Regel hier), WSPT (falsche Regel hier), zufällige
    Reihenfolge, CP-SAT-Gegenprobe (n ≤ 9, mit Beweis-Status); auf dem Werkstatt/Logistik-Vehikel zusätzlich der
-   ATCS-Term für Rüstzeiten.
+   Rüstzeit-Term (vereinfacht, in Anlehnung an ATCS: geteilt durch die mittlere Bearbeitungszeit statt durch die
+   mittlere Rüstzeit).
 3. **📐 Sweep** über die Anzahl der Aufträge.
 4. **🔬 Experimente auf Abruf:** CP-SAT gegen ATC über n = 2 bis 9 (ehrliche Trefferquote, kein Beweis-Check);
    Rechenzeit CP-SAT (Zeitlimit) gegen ATC (O(n²)); Rüstzeit-Härtetest auf dem Werkstatt/Logistik-Vehikel.
@@ -74,8 +75,10 @@ selbst ist deterministisch).
   Rüstzeit-Matrix, Seed-erzeugt wie jede andere Konzepte-Linie dieser Website.
 - **ATC** (`wt_algorithm.py`): dynamische Dispatching-Regel (Vepsalainen & Morton 1987) - zu jedem
   Entscheidungszeitpunkt den Auftrag mit dem höchsten Prioritätsindex wählen, $K$ gegen die eigene
-  Instanzverteilung gerastert (0,9 für den Fristen-Term, 0,5 für den Rüstzeit-Term - dasselbe Vorgehen wie
-  ATCS_K1/K2 in `warehouse-transfer-demo`). Der erste dynamische (nicht statisch sortierende) Algorithmus dieser
+  Instanzverteilung gerastert (0,9 für den Fristen-Term, 0,5 für den Rüstzeit-Term - gerastert wie
+  ATCS_K1/K2 in `warehouse-transfer-demo`). Der Rüstzeit-Term ist vereinfacht, in Anlehnung an ATCS: er teilt durch
+  die mittlere Bearbeitungszeit, ATCS durch die mittlere Rüstzeit. Der erste
+  dynamische (nicht statisch sortierende) Algorithmus dieser
   Linie.
 - **CP-SAT** (`wt_algorithm.solve_exact`): ein Kreis-Modell (Depot-Knoten + ein Knoten je Auftrag, `AddCircuit`,
   wie `fahrzeugflotte-demo`s `fz_exact.py`) - EIN Modell für beide Vehikel, kollabiert bei Rüstzeit 0 automatisch

@@ -244,7 +244,7 @@ if st.session_state.get("setup_on"):
     missing = [str(r["value"]) for r in rows_s if not r["n_runs"]]
     if missing:
         st.info(f"Bei Rüstzeit {', '.join(missing)} Minuten wurde kein CP-SAT-Lauf bewiesen (Zeitlimit): dort fehlt der Punkt.")
-    st.caption("ATC bekommt zwar einen zweiten Term für Rüstzeiten (ATCS-Erweiterung), verglichen mit der echten Optimallösung MIT Rüstzeiten (CP-SAT, deshalb kleine Instanz). Anders als bei Stück 1-4: der Abstand ist bei Rüstzeit 0 NICHT automatisch null - ATC ist schon ohne Rüstzeiten keine bewiesen optimale Regel.")
+    st.caption("ATC bekommt zwar einen zweiten Term für Rüstzeiten (vereinfacht, in Anlehnung an ATCS: geteilt durch die mittlere Bearbeitungszeit statt durch die mittlere Rüstzeit), verglichen mit der echten Optimallösung MIT Rüstzeiten (CP-SAT, deshalb kleine Instanz). Anders als bei Stück 1-4: der Abstand ist bei Rüstzeit 0 NICHT automatisch null - ATC ist schon ohne Rüstzeiten keine bewiesen optimale Regel.")
 
 st.markdown("---")
 
@@ -262,7 +262,7 @@ st.markdown(
 )
 st.caption(
     "Fünftes Stück der Linie „Klassische Scheduling-Theorie“: das erste stark NP-schwere - verallgemeinert "
-    "WSPT (Stück 4) um Fristen. Verwandt: `warehouse-transfer-demo` (ATCS-Regel praktisch, mit Rüstzeiten), "
+    "WSPT (Stück 4) um Fristen. Verwandt: `warehouse-transfer-demo` (angepasste ATCS-Regel praktisch, Leerfahrt statt Rüstzeit), "
     "die Exakte-Suche-Linie (CP-SAT als Standard-Werkzeug für NP-schwere Probleme)."
 )
 

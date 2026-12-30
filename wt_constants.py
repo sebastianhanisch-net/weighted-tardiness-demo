@@ -47,6 +47,6 @@ PRESET_HELP = {
     "Standardfall (Voreinstellung)": "20 Aufträge mit Fristen UND Gewichten: ATC misst sich gegen EDD (ignoriert Gewichte), WSPT (ignoriert Fristen) und Zufall.",
     "Kleine Instanz (CP-SAT sichtbar)": f"{EXACT_MAX_N} Aufträge: hier versucht CP-SAT (OR-Tools) die exakte Lösung (bis zu {EXACT_TIME_LIMIT_SECONDS:.0f} Sekunden; gelingt der Beweis nicht, sagt die Demo das).",
     "Große Instanz (Skalierung)": f"{N_MAX} Aufträge: ATC bleibt schnell (O(n²)), eine exakte Lösung rechnet die Demo bei dieser Größe nicht.",
-    "Werkstatt/Logistik-Vehikel": "Dieselben Aufträge, aber in Familien mit Rüstzeit beim Wechsel - ATC bekommt dafür einen zweiten Term (ATCS-Erweiterung).",
+    "Werkstatt/Logistik-Vehikel": "Dieselben Aufträge, aber in Familien mit Rüstzeit beim Wechsel - ATC bekommt dafür einen zweiten Term (vereinfacht, in Anlehnung an ATCS).",
     "Hohe Rüstlast (Werkstatt)": f"Rüstzeit {SETUP_TIME_MAX} Minuten je Familienwechsel: auf dieser Instanz wächst gegenüber {DEFAULT_SETUP_TIME} Minuten der Abstand zu EDD, der zu WSPT und zur Zufallsreihenfolge schrumpft.",
 }

@@ -176,7 +176,7 @@ def timing_sweep(ns=C.EXACT_SWEEP_N, seed=C.DEFAULT_SEED):
 
 
 def setup_gap(n=8, seeds=C.SWEEP_SEEDS, n_families=C.DEFAULT_N_FAMILIES, setup_time=C.DEFAULT_SETUP_TIME):
-    """Vehikel-B-Härtetest: ATC (mit dem ATCS-Rüstzeit-Term) gegen die echte Optimallösung MIT Rüstzeiten
+    """Vehikel-B-Härtetest: ATC (mit dem vereinfachten Rüstzeit-Term in Anlehnung an ATCS) gegen die echte Optimallösung MIT Rüstzeiten
     (CP-SAT, deshalb kleines n). Der Abstand ist eine echte Messfrage, kein behaupteter Befund."""
     gaps = []
     for seed in seeds:
